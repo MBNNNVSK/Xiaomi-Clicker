@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xiaomi Clicker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
+  body { background: #141414; color: #fff; display: flex; justify-content: center; min-height: 100vh; }
+  .app { position: relative; width: 100%; max-width: 500px; background: #1E1E1E; display: flex; flex-direction: column; height: 100vh; }
+  .header { position: relative; text-align: center; padding: 14px 15px 8px; background: #181818; border-bottom: 1px solid #2A2A2A; }
+  .lang-btn { position: absolute; top: 12px; right: 14px; background: #2A2A2A; border: 1px solid #444; color: #DDD; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  .score { font-size: 26px; font-weight: 800; color: #FFF; padding: 0 40px; }
+  .stats { font-size: 12px; font-weight: 600; color: #FF6900; margin-top: 4px; }
+  .logo-wrap { position: relative; display: flex; justify-content: center; align-items: center; height: 145px; cursor: pointer; }
+  .mi-logo { width: 115px; height: 115px; background: #FF6900; border-radius: 30px; display: flex; justify-content: center; align-items: center; font-size: 52px; font-weight: 900; color: #fff; box-shadow: 0 8px 25px rgba(255,105,0,0.35); transition: transform 0.07s; }
+  .mi-logo:active { transform: scale(0.91); }
+  .float-txt { position: absolute; color: #FF8533; font-weight: 800; font-size: 18px; pointer-events: none; animation: floatUp 0.7s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-55px); } }
+  .tabs { display: flex; gap: 5px; padding: 8px 15px 6px; background: #181818; }
+  .tab { flex: 1; padding: 9px 2px; border: none; border-radius: 8px; background: #2A2A2A; color: #AAA; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: #FF6900; color: #FFF; }
+  .mult-bar { display: flex; gap: 4px; padding: 4px 15px 8px; background: #181818; border-bottom: 1px solid #262626; }
+  .m-btn { flex: 1; padding: 5px 0; border: 1px solid #333; border-radius: 6px; background: #242424; color: #999; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .m-btn.active { background: #3A2516; border-color: #FF6900; color: #FF8533; }
+  .shop { flex: 1; overflow-y: auto; padding: 8px 15px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .item { background: #262626; border: 1px solid #333; border-radius: 10px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .item.avail { background: #2F2F2F; border-color: #4A4A4A; }
+  .item.acc.avail { background: #1D3540; border-color: #3D7A94; }
+  .item.locked { opacity: 0.55; cursor: default; }
+  .item.bought { background: #1B2922; border-color: #2E5A44; opacity: 0.85; cursor: default; }
+  .item.bought .i-cost { color: #5CD68D; }
+  .i-name { font-size: 14px; font-weight: 700; }
+  .i-desc { font-size: 11px; color: #BBB; margin-top: 3px; }
+  .i-right { text-align: right; }
+  .i-cost { font-size: 13px; font-weight: 800; color: #FF8533; }
+  .i-cnt { font-size: 11px; color: #888; margin-top: 2px; }
+  .rb-box { background: #24192E; border: 1px solid #5A2D82; border-radius: 12px; padding: 18px; text-align: center; margin-top: 6px; }
+  .rb-title { font-size: 18px; font-weight: 800; color: #D896FF; }
+  .rb-info { font-size: 13px; color: #CCC; margin: 10px 0 16px; line-height: 1.5; }
+  .rb-btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 14px; font-weight: 800; background: #8A2BE2; color: #FFF; cursor: pointer; }
+  .rb-btn:disabled { background: #2E2438; color: #6B5B7B; cursor: default; }
+  .footer { text-align: center; padding: 6px; font-size: 11px; color: #666; background: #181818; border-top: 1px solid #262626; }
+  .reset-btn { background: none; border: none; color: #777; text-decoration: underline; cursor: pointer; font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">RU</button>
+    <div class="score" id="score">Points: 0</div>
+    <div class="stats" id="stats">Click: 1 | CPS: 0 | x1.00</div>
+    <div class="logo-wrap" id="logoArea"><div class="mi-logo">MI</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" id="tPhones" onclick="setTab('phones')">Phones</button>
+    <button class="tab" id="tSpecial" onclick="setTab('special')">Special</button>
+    <button class="tab" id="tAcc" onclick="setTab('acc')">Gear</button>
+    <button class="tab" id="tRb" onclick="setTab('rebirth')">Rebirth</button>
+  </div>
+  <div class="mult-bar" id="multBar">
+    <button class="m-btn active" onclick="setBuyMult(1,this)">1x</button>
+    <button class="m-btn" onclick="setBuyMult(3,this)">3x</button>
+    <button class="m-btn" onclick="setBuyMult(5,this)">5x</button>
+    <button class="m-btn" onclick="setBuyMult(10,this)">10x</button>
+    <button class="m-btn" onclick="setBuyMult(25,this)">25x</button>
+    <button class="m-btn" onclick="setBuyMult(100,this)">100x</button>
+    <button class="m-btn" onclick="setBuyMult('max',this)">MAX</button>
+  </div>
+  <div class="shop" id="shop"></div>
+  <div class="footer"><span id="autoSaveTxt">Auto-saved locally</span> &bull; <button class="reset-btn" id="resetBtn" onclick="resetGame()">Hard Reset</button></div>
+</div>
+<script>
+const pData = [
+  ["Xiaomi Mi 1","+1 click",10,1,0],["Xiaomi Mi 2","+2 CPS",28,0,2],["Xiaomi Mi 3","+4 click/CPS",75,4,4],
+  ["Xiaomi Mi 4","+9 click",200,9,0],["Xiaomi Mi 5","+20 CPS",520,0,20],["Xiaomi Mi 6","+40 click/CPS",1350,40,40],
+  ["Xiaomi Mi 8","+85 click",3500,85,0],["Xiaomi Mi 8 Pro","+170 CPS",9000,0,170],["Xiaomi Mi 9","+350 click",23000,350,0],
+  ["Xiaomi Mi 9T","+700 CPS",60000,0,700],["Xiaomi Mi 9T Pro","+1.4K click/CPS",150000,1400,1400],
+  ["Xiaomi Mi 10","+3K click",380000,3000,0],["Xiaomi Mi 10T","+6K CPS",950000,0,6000],["Xiaomi Mi 10T Pro","+12K click/CPS",2.4e6,12000,12000],
+  ["Xiaomi Mi 10 Pro","+25K click/CPS",6e6,25000,25000],["Xiaomi Mi 10 Ultra","+55K click/CPS",1.5e7,55000,55000],
+  ["Xiaomi Mi 11","+120K click",3.8e7,120000,0],["Xiaomi 11T","+250K CPS",9.5e7,0,250000],["Xiaomi 11T Pro","+500K click/CPS",2.4e8,500000,500000],
+  ["Xiaomi Mi 11 Pro","+1M click/CPS",6e8,1e6,1e6],["Xiaomi Mi 11 Ultra","+2.2M click/CPS",1.5e9,2.2e6,2.2e6],
+  ["Xiaomi 12","+4.8M click",3.8e9,4.8e6,0],["Xiaomi 12T","+10M CPS",9.5e9,0,1e7],["Xiaomi 12T Pro","+20M click/CPS",2.4e10,2e7,2e7],
+  ["Xiaomi 12 Pro","+42M click/CPS",6e10,4.2e7,4.2e7],["Xiaomi 12S Ultra","+90M click/CPS",1.5e11,9e7,9e7],
+  ["Xiaomi 13","+200M click",3.8e11,2e8,0],["Xiaomi 13T","+420M CPS",9.5e11,0,4.2e8],["Xiaomi 13T Pro","+850M click/CPS",2.4e12,8.5e8,8.5e8],
+  ["Xiaomi 13 Pro","+1.8B click/CPS",6e12,1.8e9,1.8e9],["Xiaomi 13 Ultra","+3.8B click/CPS",1.5e13,3.8e9,3.8e9],
+  ["Xiaomi 14","+8B click",3.8e13,8e9,0],["Xiaomi 14T","+17B CPS",9.5e13,0,1.7e10],["Xiaomi 14T Pro","+35B click/CPS",2.4e14,3.5e10,3.5e10],
+  ["Xiaomi 14 Pro","+75B click/CPS",6e14,7.5e10,7.5e10],["Xiaomi 14 Ultra","+160B click/CPS",1.5e15,1.6e11,1.6e11],
+  ["Xiaomi 15","+350B click",3.8e15,3.5e11,0],["Xiaomi 15T","+750B CPS",9.5e15,0,7.5e11],["Xiaomi 15T Pro","+1.5T click/CPS",2.4e16,1.5e12,1.5e12],
+  ["Xiaomi 15 Pro","+3.2T click/CPS",6e16,3.2e12,3.2e12],["Xiaomi 15 Ultra","+7T click/CPS",1.5e17,7e12,7e12],
+  ["Xiaomi 17","+15T click",3.8e17,1.5e13,0],["Xiaomi 17T","+32T CPS",9.5e17,0,3.2e13],["Xiaomi 17T Pro","+65T click/CPS",2.4e18,6.5e13,6.5e13],
+  ["Xiaomi 17 Pro","+140T click/CPS",6e18,1.4e14,1.4e14],["Xiaomi 17 Pro Max","+300T click/CPS",1.5e19,3e14,3e14],["Xiaomi 17 Ultra","+650T click/CPS",3.8e19,6.5e14,6.5e14],
+  ["Xiaomi 18","+1.4Qa click",9.5e19,1.4e15,0],["Xiaomi 18T","+3Qa CPS",2.4e20,0,3e15],["Xiaomi 18T Pro","+6.5Qa click/CPS",6e20,6.5e15,6.5e15],
+  ["Xiaomi 18 Pro","+14Qa click/CPS",1.5e21,1.4e16,1.4e16],["Xiaomi 18 Pro Max","+30Qa click/CPS",3.8e21,3e16,3e16],["Xiaomi 18 Fold","+70Qa click/CPS",9.5e21,7e16,7e16]
+];
+const sData = [
+  ["Mi MIX Flip","+95Qa click/CPS",1.4e22,9.5e16,9.5e16],["Mi MIX Fold","+140Qa click/CPS",1.9e22,1.4e17,1.4e17],
+  ["Mi MIX Alpha","+210Qa click/CPS",2.4e22,2.1e17,2.1e17],["Redmi 9A","+300Qa click/CPS",3e22,3e17,3e17]
+];
+const aData = [
+  ["Mi Band 1","+0.05x",50,.05],["Mi Piston 3","+0.08x",180,.08],["Mi Band 2","+0.12x",600,.12],
+  ["Mi AirDots","+0.18x",2000,.18],["Mi Band 3","+0.25x",6500,.25],["Mi AirDots Pro","+0.35x",22000,.35],
+  ["Mi Band 4","+0.5x",75000,.5],["Mi AirDots Pro 2","+0.7x",250000,.7],["Mi Watch (2019)","+0.95x",850000,.95],
+  ["Mi Band 5","+1.3x",2.8e6,1.3],["Mi Watch Revolve","+1.8x",9.5e6,1.8],["Mi Smart Band 6","+2.4x",3.2e7,2.4],
+  ["Xiaomi Buds 3","+3.2x",1.1e8,3.2],["Xiaomi Buds 3T Pro","+4.3x",3.6e8,4.3],["Xiaomi Watch S1","+5.8x",1.2e9,5.8],
+  ["Xiaomi Watch S1 Pro","+7.8x",4e9,7.8],["Smart Band 7 Pro","+10.5x",1.3e10,10.5],["Xiaomi Buds 4","+14.0x",4.5e10,14],
+  ["Xiaomi Buds 4 Pro","+19.0x",1.5e11,19],["Xiaomi Watch S2","+25.0x",5e11,25],["Smart Band 8","+34.0x",1.7e12,34],
+  ["Smart Band 8 Pro","+45.0x",5.8e12,45],["Xiaomi Watch 2 Pro","+60.0x",2e13,60],["Xiaomi Watch S3","+80.0x",6.8e13,80],
+  ["Xiaomi Buds 5","+110.0x",2.3e14,110],["Xiaomi Buds 5 Pro","+150.0x",7.8e14,150],["Smart Band 9 Pro","+200.0x",2.6e15,200],
+  ["Xiaomi Watch S4","+270.0x",8.8e15,270],["Smart Band 10","+360.0x",3e16,360],["Xiaomi Buds 6 Pro","+480.0x",1e17,480],
+  ["Smart Band 11","+650.0x",3.4e17,650],["Xiaomi Watch S5","+900.0x",1.2e18,900]
+];
+const i18n = {
+  en: { points:'Points', click:'Click', cps:'CPS', tPhones:'Phones', tSpecial:'Special', tAcc:'Gear', tRb:'Rebirth', owned:'Owned', purchased:'Purchased', oneTime:'1-time', autoSave:'Auto-saved locally', reset:'Hard Reset', resetConfirm:'Hard reset ALL progress?', rbTitle:'HyperOS Rebirth (Level {lvl})', rbInfo:'Resets Points, Phones, Special & Gear.<br>Permanent Multiplier: <b>x{cur} &rarr; x{next}</b>', rbBtn:'Rebirth for {cost} Points', offMsg:'Offline earnings ({m} min): +' },
+  ru: { points:'Очки', click:'Клик', cps:'В сек', tPhones:'Телефоны', tSpecial:'Особые', tAcc:'Аксессуары', tRb:'Перерождение', owned:'Куплено', purchased:'Куплено', oneTime:'1 раз', autoSave:'Автосохранение', reset:'Сброс', resetConfirm:'Сбросить ВЕСЬ прогресс?', rbTitle:'HyperOS Перерождение (Ур. {lvl})', rbInfo:'Сбрасывает Очки, Телефоны, Особые и Аксессуары.<br>Вечный множитель: <b>x{cur} &rarr; x{next}</b>', rbBtn:'Переродиться за {cost}', offMsg:'Оффлайн-доход ({m} мин): +' }
+};
+let state = { points:0, ppc:1, cps:0, mult:1, rebirths:0, pCnt:Array(pData.length).fill(0), sCnt:Array(sData.length).fill(0), aCnt:Array(aData.length).fill(0), lang:'en', lastSave:Date.now() };
+let tab = 'phones', buyMult = 1;
+const t = k => i18n[state.lang][k] || k;
+const fmtDesc = d => state.lang === 'en' ? d : d.replace('click/CPS','клик/сек').replace('click','клик').replace('CPS','в сек');
+function recalcMult() { let m = 1; for (let i = 0; i < aData.length; i++) if (state.aCnt[i] > 0) { state.aCnt[i] = 1; m += aData[i][3]; } state.mult = Math.round(m * 100) / 100; }
+function load() {
+  const s = localStorage.getItem('mi_clicker_save');
+  if (s) {
+    try {
+      Object.assign(state, JSON.parse(s));
+      if (!Array.isArray(state.pCnt) || state.pCnt.length !== pData.length) { const o = state.pCnt || []; state.pCnt = Array(pData.length).fill(0); for (let i = 0; i < Math.min(o.length, pData.length); i++) state.pCnt[i] = o[i]; }
+      if (!Array.isArray(state.sCnt) || state.sCnt.length !== sData.length) state.sCnt = Array(sData.length).fill(0);
+      if (!Array.isArray(state.aCnt) || state.aCnt.length !== aData.length) { const o = state.aCnt || []; state.aCnt = Array(aData.length).fill(0); for (let i = 0; i < Math.min(o.length, aData.length); i++) state.aCnt[i] = o[i] > 0 ? 1 : 0; }
+      recalcMult();
+      if (!state.lang) state.lang = 'en';
+      if (state.lastSave && state.cps > 0) {
+        const sec = Math.min(43200, Math.floor((Date.now() - state.lastSave) / 1000));
+        if (sec >= 3) { const g = state.cps * totalMult() * sec; state.points += g; setTimeout(() => alert(t('offMsg').replace('{m}', Math.max(1, Math.floor(sec / 60))) + fmt(g)), 200); }
+      }
+    } catch(e) {}
+  }
+  applyLangUI();
+}
+function save() {
+  try {
+    state.lastSave = Date.now();
+    localStorage.setItem('mi_clicker_save', JSON.stringify(state));
+  } catch (e) {
+    document.getElementById('autoSaveTxt').textContent = 'Save blocked (file://)';
+  }
+}
+function resetGame() { if (confirm(t('resetConfirm'))) { localStorage.removeItem('mi_clicker_save'); location.reload(); } }
+function toggleLang() { state.lang = state.lang === 'en' ? 'ru' : 'en'; applyLangUI(); renderShop(); updateHeader(); save(); }
+function applyLangUI() {
+  document.getElementById('langBtn').textContent = state.lang.toUpperCase();
+  ['tPhones','tSpecial','tAcc','tRb'].forEach(id => document.getElementById(id).textContent = t(id));
+  document.getElementById('autoSaveTxt').textContent = t('autoSave');
+  document.getElementById('resetBtn').textContent = t('reset');
+}
+function fmt(n) {
+  if (!isFinite(n)) return 'MAX';
+  if (n < 1e6) return Math.floor(n).toLocaleString('en-US').replace(/,/g,' ');
+  const u = [[1e63,'Vg'],[1e60,'NvD'],[1e57,'OcD'],[1e54,'SpD'],[1e51,'SxD'],[1e48,'QiD'],[1e45,'QaD'],[1e42,'TD'],[1e39,'DD'],[1e36,'UD'],[1e33,'Dc'],[1e30,'No'],[1e27,'Oc'],[1e24,'Sp'],[1e21,'Sx'],[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M']];
+  for (let [th,s] of u) if (n >= th) return (n / th).toFixed(2) + ' ' + s;
+  return n.toExponential(2);
+}
+const getRbMult = () => Math.pow(2, state.rebirths), getRbCost = () => Math.floor(1e5 * Math.pow(100, state.rebirths)), totalMult = () => state.mult * getRbMult();
+function getBulkInfo(m, i) {
+  if (m === 'acc') { const c = aData[i][2], b = state.aCnt[i] > 0; return { qty:1, cost:c, ok:!b && state.points >= c, bought:b }; }
+  const base = m === 'phones' ? pData[i][2] : sData[i][2], cnt = m === 'phones' ? state.pCnt[i] : state.sCnt[i], r = 1.25;
+  const fc = Math.floor(base * Math.pow(r, cnt));
+  if (buyMult === 1) return { qty:1, cost:fc, ok:state.points >= fc, bought:false };
+  if (buyMult === 'max') {
+    if (state.points < fc) return { qty:1, cost:fc, ok:false, bought:false };
+    let n = Math.max(1, Math.floor(Math.log(1 + (state.points * (r - 1)) / fc) / Math.log(r)));
+    let tot = Math.floor(fc * (Math.pow(r, n) - 1) / (r - 1));
+    while (tot > state.points && n > 1) { n--; tot = Math.floor(fc * (Math.pow(r, n) - 1) / (r - 1)); }
+    return { qty:n, cost:tot, ok:true, bought:false };
+  }
+  const tot = Math.floor(fc * (Math.pow(r, buyMult) - 1) / (r - 1));
+  return { qty:buyMult, cost:tot, ok:state.points >= tot, bought:false };
+}
+function setBuyMult(m, b) { buyMult = m; document.querySelectorAll('.m-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); renderShop(); }
+function doRebirth() { if (state.points < getRbCost()) return; state.rebirths++; state.points = 0; state.ppc = 1; state.cps = 0; state.mult = 1; state.pCnt.fill(0); state.sCnt.fill(0); state.aCnt.fill(0); save(); renderShop(); updateHeader(); }
+function setTab(tn) {
+  tab = tn;
+  ['tPhones','tSpecial','tAcc','tRb'].forEach((id, idx) => document.getElementById(id).className = 'tab' + (['phones','special','acc','rebirth'][idx] === tn ? ' active' : ''));
+  document.getElementById('multBar').style.display = (tn === 'rebirth' || tn === 'acc') ? 'none' : 'flex';
+  document.getElementById('shop').scrollTop = 0; renderShop();
+}
+function buy(i) {
+  const b = getBulkInfo(tab, i);
+  if (b.bought || !b.ok || state.points < b.cost) return;
+  state.points -= b.cost;
+  if (tab === 'phones') { state.pCnt[i] += b.qty; state.ppc += pData[i][3] * b.qty; state.cps += pData[i][4] * b.qty; }
+  else if (tab === 'special') { state.sCnt[i] += b.qty; state.ppc += sData[i][3] * b.qty; state.cps += sData[i][4] * b.qty; }
+  else { state.aCnt[i] = 1; recalcMult(); }
+  save(); renderShop(); updateHeader();
+}
+function renderShop() {
+  const sh = document.getElementById('shop');
+  if (tab === 'rebirth') {
+    const c = getRbCost(), cm = getRbMult(), ok = state.points >= c;
+    sh.innerHTML = `<div class="rb-box"><div class="rb-title">🔄 ${t('rbTitle').replace('{lvl}', state.rebirths)}</div><div class="rb-info">${t('rbInfo').replace('{cur}', fmt(cm)).replace('{next}', fmt(cm * 2))}</div><button id="rbBtn" class="rb-btn" onclick="doRebirth()" ${ok ? '' : 'disabled'}>${t('rbBtn').replace('{cost}', fmt(c))}</button></div>`;
+    return;
+  }
+  const list = tab === 'phones' ? pData : (tab === 'special' ? sData : aData);
+  const cnt = tab === 'phones' ? state.pCnt : (tab === 'special' ? state.sCnt : state.aCnt);
+  sh.innerHTML = list.map((it, i) => {
+    const b = getBulkInfo(tab, i);
+    const cls = 'item' + (tab === 'acc' ? ' acc' : '') + (b.bought ? ' bought' : (b.ok ? ' avail' : ' locked'));
+    const rc = b.bought ? t('purchased') : fmt(b.cost) + (!b.bought && b.qty > 1 ? ` (${b.qty}x)` : '');
+    const rs = tab === 'acc' ? (b.bought ? '1 / 1' : t('oneTime')) : `${t('owned')}: ${cnt[i]}`;
+    return `<div class="${cls}" onclick="buy(${i})"><div><div class="i-name">${it[0]}</div><div class="i-desc">${fmtDesc(it[1])}</div></div><div class="i-right"><div class="i-cost">${rc}</div><div class="i-cnt">${rs}</div></div></div>`;
+  }).join('');
+}
+function updateHeader() {
+  const m = totalMult();
+  document.getElementById('score').textContent = `${t('points')}: ${fmt(state.points)}`;
+  document.getElementById('stats').textContent = `${t('click')}: ${fmt(state.ppc * m)} | ${t('cps')}: ${fmt(state.cps * m)} | x${fmt(m)} (RB x${fmt(getRbMult())})`;
+  if (tab === 'rebirth') { const b = document.getElementById('rbBtn'); if (b) b.disabled = state.points < getRbCost(); return; }
+  const cards = document.getElementById('shop').children;
+  for (let i = 0; i < cards.length; i++) {
+    const b = getBulkInfo(tab, i);
+    cards[i].classList.toggle('bought', b.bought); cards[i].classList.toggle('avail', !b.bought && b.ok); cards[i].classList.toggle('locked', !b.bought && !b.ok);
+    if (!b.bought && buyMult === 'max' && tab !== 'acc') { const ce = cards[i].querySelector('.i-cost'); if (ce) ce.textContent = fmt(b.cost) + (b.qty > 1 ? ` (${b.qty}x)` : ''); }
+  }
+}
+document.getElementById('logoArea').addEventListener('click', e => {
+  const g = state.ppc * totalMult(); state.points += g;
+  const el = document.createElement('div'); el.className = 'float-txt'; el.textContent = '+' + fmt(g);
+  const r = e.currentTarget.getBoundingClientRect();
+  el.style.left = (e.clientX - r.left - 20) + 'px'; el.style.top = (e.clientY - r.top - 15) + 'px';
+  e.currentTarget.appendChild(el); setTimeout(() => el.remove(), 700); updateHeader();
+});
+load(); renderShop(); updateHeader();
+setInterval(() => { if (state.cps > 0) { state.points += (state.cps * totalMult()) / 10; updateHeader(); } }, 100);
+setInterval(save, 5000); window.addEventListener('beforeunload', save);
+</script>
+</body>
+</html>
