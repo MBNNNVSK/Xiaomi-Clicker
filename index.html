@@ -137,15 +137,20 @@ function load() {
   }
   applyLangUI();
 }
+let isResetting = false;
 function save() {
-  try {
-    state.lastSave = Date.now();
-    localStorage.setItem('mi_clicker_save', JSON.stringify(state));
-  } catch (e) {
-    document.getElementById('autoSaveTxt').textContent = 'Save blocked (file://)';
+  if (isResetting) return;
+  state.lastSave = Date.now();
+  localStorage.setItem('mi_clicker_save', JSON.stringify(state));
+}
+
+function resetGame() {
+  if (confirm(t('resetConfirm'))) {
+    isResetting = true;
+    localStorage.removeItem('mi_clicker_save');
+    location.reload();
   }
 }
-function resetGame() { if (confirm(t('resetConfirm'))) { localStorage.removeItem('mi_clicker_save'); location.reload(); } }
 function toggleLang() { state.lang = state.lang === 'en' ? 'ru' : 'en'; applyLangUI(); renderShop(); updateHeader(); save(); }
 function applyLangUI() {
   document.getElementById('langBtn').textContent = state.lang.toUpperCase();
