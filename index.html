@@ -197,7 +197,7 @@ function renderShop() {
   const sh = document.getElementById('shop');
   if (tab === 'rebirth') {
     const c = getRbCost(), cm = getRbMult(), ok = state.points >= c;
-    sh.innerHTML = `<div class="rb-box"><div class="rb-title">🔄 ${t('rbTitle').replace('{lvl}', state.rebirths)}</div><div class="rb-info">${t('rbInfo').replace('{cur}', fmt(cm)).replace('{next}', fmt(cm * 2))}</div><button id="rbBtn" class="rb-btn" onclick="doRebirth()" ${ok ? '' : 'disabled'}>${t('rbBtn').replace('{cost}', fmt(c))}</button></div>`;
+    sh.innerHTML = `<div class="rb-box"><div class="rb-title">${t('rbTitle').replace('{lvl}', state.rebirths)}</div><div class="rb-info">${t('rbInfo').replace('{cur}', fmt(cm)).replace('{next}', fmt(cm * 2))}</div><button id="rbBtn" class="rb-btn" onclick="doRebirth()" ${ok ? '' : 'disabled'}>${t('rbBtn').replace('{cost}', fmt(c))}</button></div>`;
     return;
   }
   const list = tab === 'phones' ? pData : (tab === 'special' ? sData : aData);
